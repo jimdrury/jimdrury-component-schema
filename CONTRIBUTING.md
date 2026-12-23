@@ -59,14 +59,15 @@ Every pull request runs **lint**, **build**, and **test**. Test results are repo
 When a PR is merged to `main`:
 
 1. **Lint & Test** -- verifies the code is clean.
-2. **Publish** -- builds and publishes `@jimdrury/storyblok-component-schema` to npm. Already-published versions are skipped.
+2. **Release** -- release-please opens or updates a release PR from conventional commits on `main`.
+3. **Publish** -- after that release PR is merged, the workflow builds and publishes `@jimdrury/storyblok-component-schema` to npm. Merges that do not create a release skip this job.
 
 ## Pull requests
 
 1. Create a feature branch from `main`.
 2. Make your changes in small, focused commits.
 3. Make sure `pnpm lint` and `pnpm test` pass before pushing.
-4. Open a pull request against `main` with a clear description of the change.
+4. Open a pull request against `main` with a conventional commit title, for example `fix: handle empty restrictions`. Squash merges use the PR title, and release-please ignores titles it cannot parse.
 
 ## Reporting issues
 
