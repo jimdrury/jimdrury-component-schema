@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/microfrontends.json",
+  "applications": {
+    "jimdrury-website": {
+      "development": {
+        "fallback": "www.jimdrury.co.uk",
+        "local": "https://localhost:3000"
+      }
+    },
+    "storyblok-component-schema-docs": {
+      "packageName": "docs",
+      "development": {
+        "fallback": "storyblok-component-schema-docs.vercel.app",
+        "local": 3001
+      },
+      "routing": [
+        {
+          "group": "docs",
+          "paths": [
+            "/docs/storyblok-component-schema/:path*",
+            "/vc-ap-ccda0d/:path*"
+          ]
+        }
+      ]
+    }
+  }
+}

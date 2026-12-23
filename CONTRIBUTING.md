@@ -28,7 +28,7 @@ pnpm test
 pnpm --filter docs dev
 ```
 
-Open [http://localhost:3000/docs/storyblok-component-schema](http://localhost:3000/docs/storyblok-component-schema).
+The docs app is a child microfrontend of `jimdrury-website`. Open [http://localhost:3001/docs/storyblok-component-schema](http://localhost:3001/docs/storyblok-component-schema).
 
 ## Development workflow
 
