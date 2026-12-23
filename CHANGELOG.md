@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.7.0...storyblok-component-schema-v0.7.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* document that npm publish runs only after a release ([#38](https://github.com/jimdrury/jimdrury-component-schema/issues/38)) ([f8de8e1](https://github.com/jimdrury/jimdrury-component-schema/commit/f8de8e1273b61cc903590974f8b5e6516142efb2))
+
 ## [0.7.0](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.6.1...storyblok-component-schema-v0.7.0) (2026-11-16)
 
 
