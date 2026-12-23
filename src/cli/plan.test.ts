@@ -124,6 +124,7 @@ describe('computePlan', () => {
               schema: {
                 title: {
                   type: 'text',
+                  pos: 0,
                 },
               },
               is_root: false,
@@ -298,7 +299,7 @@ describe('computePlan', () => {
     ]);
   });
 
-  it('ignores Storyblok metadata like pos when comparing schema fields', async () => {
+  it('treats matching field order as unchanged', async () => {
     const api = createMockApi({
       getComponents: vi.fn().mockResolvedValue({
         data: {
@@ -593,6 +594,188 @@ describe('computePlan', () => {
     expect(tagCreates).toContain('internal');
   });
 
+  it('plans folder creation when a blocks field references a missing folder', async () => {
+    const api = createMockApi();
+    const plan = await computePlan(api, [
+      makeComponent({
+        name: 'page',
+        schema: {
+          widgets: {
+            type: 'bloks',
+            _allowed_folders: [
+              'ui',
+            ],
+          },
+        },
+      }),
+    ]);
+
+    expect(plan.actions).toContainEqual({
+      action: 'create',
+      resourceType: 'folder',
+      name: 'ui',
+    });
+  });
+
+  it('does not delete a folder that is only referenced by a blocks restriction', async () => {
+    const api = createMockApi({
+      getComponentFolders: vi.fn().mockResolvedValue({
+        data: {
+          component_groups: [
+            {
+              id: 8,
+              name: 'ui',
+              uuid: 'ui-uuid',
+              parent_id: null,
+            },
+          ],
+        },
+      }),
+    });
+
+    const plan = await computePlan(api, [
+      makeComponent({
+        name: 'page',
+        schema: {
+          widgets: {
+            type: 'bloks',
+            _disallowed_folders: [
+              'ui',
+            ],
+          },
+        },
+      }),
+    ]);
+
+    const folderDeletes = plan.actions.filter(
+      (a) => a.resourceType === 'folder' && a.action === 'delete',
+    );
+    expect(folderDeletes).toEqual([]);
+  });
+
+  it('plans nested restriction folders as individual create actions', async () => {
+    const api = createMockApi();
+    const plan = await computePlan(api, [
+      makeComponent({
+        name: 'page',
+        schema: {
+          widgets: {
+            type: 'bloks',
+            _allowed_folders: [
+              'content/pages',
+            ],
+          },
+        },
+      }),
+    ]);
+
+    const folderCreates = plan.actions
+      .filter((a) => a.resourceType === 'folder' && a.action === 'create')
+      .map((a) => a.name);
+
+    expect(folderCreates).toEqual([
+      'content',
+      'content/pages',
+    ]);
+  });
+
+  it('reports a folder path instead of a pending uuid when moving into a new folder', async () => {
+    const api = createMockApi({
+      getComponents: vi.fn().mockResolvedValue({
+        data: {
+          components: [
+            {
+              name: 'hero',
+              id: 10,
+              schema: {},
+              component_group_uuid: null,
+            },
+          ],
+        },
+      }),
+    });
+
+    const plan = await computePlan(api, [
+      makeComponent({
+        name: 'hero',
+        folder: 'content',
+      }),
+    ]);
+
+    const action = plan.actions.find(
+      (a) => a.resourceType === 'component' && a.name === 'hero',
+    );
+    expect(action?.changes).toContainEqual({
+      path: 'component_group_uuid',
+      type: 'added',
+      local: 'content',
+      remote: null,
+    });
+    expect(plan.remoteState.folderPathToUuid.get('content')).toBe(
+      'pending:content',
+    );
+  });
+
+  it('plans an update when field order changes', async () => {
+    const api = createMockApi({
+      getComponents: vi.fn().mockResolvedValue({
+        data: {
+          components: [
+            {
+              name: 'hero',
+              id: 10,
+              schema: {
+                title: {
+                  type: 'text',
+                  pos: 0,
+                },
+                body: {
+                  type: 'richtext',
+                  pos: 1,
+                },
+              },
+            },
+          ],
+        },
+      }),
+    });
+
+    const plan = await computePlan(api, [
+      makeComponent({
+        name: 'hero',
+        schema: {
+          body: {
+            type: 'richtext',
+          },
+          title: {
+            type: 'text',
+          },
+        },
+      }),
+    ]);
+
+    const action = plan.actions.find(
+      (a) => a.resourceType === 'component' && a.name === 'hero',
+    );
+    expect(action?.action).toBe('update');
+    expect(action?.changes).toEqual(
+      expect.arrayContaining([
+        {
+          path: 'schema.body.pos',
+          type: 'changed',
+          local: 0,
+          remote: 1,
+        },
+        {
+          path: 'schema.title.pos',
+          type: 'changed',
+          local: 1,
+          remote: 0,
+        },
+      ]),
+    );
+  });
+
   it('preserves localComponents and remoteState on the plan', async () => {
     const api = createMockApi({
       getComponents: vi.fn().mockResolvedValue({
@@ -662,6 +845,7 @@ describe('diffComponent', () => {
       schema: {
         title: {
           type: 'text',
+          pos: 0,
         },
       },
     };
@@ -944,12 +1128,13 @@ describe('diffComponent', () => {
     });
   });
 
-  it('ignores pos in remote schema fields', () => {
+  it('treats matching pos values as unchanged', () => {
     const desired = {
       name: 'hero',
       schema: {
         title: {
           type: 'text',
+          pos: 0,
         },
       },
     };
@@ -965,6 +1150,40 @@ describe('diffComponent', () => {
     };
 
     expect(diffComponent(desired, remote)).toEqual([]);
+  });
+
+  it('reports a remote field property omitted locally as removed', () => {
+    const desired = {
+      name: 'hero',
+      schema: {
+        title: {
+          type: 'text',
+          pos: 0,
+        },
+      },
+    };
+    const remote = {
+      name: 'hero',
+      id: 10,
+      schema: {
+        title: {
+          type: 'text',
+          pos: 0,
+          translatable: true,
+          required: false,
+          id: 'abc',
+        },
+      },
+    };
+
+    expect(diffComponent(desired, remote)).toEqual([
+      {
+        path: 'schema.title.translatable',
+        type: 'removed',
+        local: undefined,
+        remote: true,
+      },
+    ]);
   });
 
   it('compares internal_tag_ids', () => {

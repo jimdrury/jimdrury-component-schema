@@ -50,6 +50,16 @@ describe('discoverComponents', () => {
     expect(result).toEqual([]);
   });
 
+  it('skips declaration, test, and spec files', async () => {
+    vi.mocked(fs.readdirSync).mockReturnValue([
+      fileDirent('hero.d.ts'),
+      fileDirent('hero.test.ts'),
+      fileDirent('hero.spec.ts'),
+    ] as never);
+    const result = await discoverComponents('/tmp/components');
+    expect(result).toEqual([]);
+  });
+
   it('calls readdirSync with withFileTypes on the given directory', async () => {
     vi.mocked(fs.readdirSync).mockReturnValue([] as never);
     await discoverComponents('/some/path');

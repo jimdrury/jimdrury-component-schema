@@ -87,6 +87,67 @@ export function resolveSchemaRestrictions(
   return resolved;
 }
 
+export function assignSchemaPositions(
+  schema: Record<string, unknown>,
+): Record<string, unknown> {
+  const positioned: Record<string, unknown> = {};
+  let pos = 0;
+  for (const [key, value] of Object.entries(schema)) {
+    positioned[key] = {
+      ...(value as Record<string, unknown>),
+      pos,
+    };
+    pos += 1;
+  }
+  return positioned;
+}
+
+const PENDING_FOLDER_PREFIX = 'pending:';
+
+function rewritePendingFolderRef(value: string): string {
+  return value.startsWith(PENDING_FOLDER_PREFIX)
+    ? value.slice(PENDING_FOLDER_PREFIX.length)
+    : value;
+}
+
+export function rewritePendingFolderRefs(
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  const schema = payload.schema as Record<string, unknown> | undefined;
+  const rewrittenSchema = schema
+    ? Object.fromEntries(
+        Object.entries(schema).map(([key, value]) => {
+          const field = {
+            ...(value as Record<string, unknown>),
+          };
+          for (const listKey of [
+            'component_group_whitelist',
+            'component_group_denylist',
+          ] as const) {
+            if (Array.isArray(field[listKey])) {
+              field[listKey] = (field[listKey] as string[]).map(
+                rewritePendingFolderRef,
+              );
+            }
+          }
+          return [
+            key,
+            field,
+          ];
+        }),
+      )
+    : schema;
+
+  const componentGroupUuid = payload.component_group_uuid;
+  return {
+    ...payload,
+    schema: rewrittenSchema,
+    ...(typeof componentGroupUuid === 'string' && {
+      component_group_uuid: rewritePendingFolderRef(componentGroupUuid),
+    }),
+  };
+}
+
 export function buildComponentPayload(
   component: ComponentDefinition,
   folderPathToUuid: Map<string, string>,
@@ -105,10 +166,12 @@ export function buildComponentPayload(
     ...componentData
   } = component;
   const component_group_uuid = folder ? folderPathToUuid.get(folder) : null;
-  const schema = resolveSchemaRestrictions(
-    componentData.schema ?? {},
-    folderPathToUuid,
-    tagNameToId,
+  const schema = assignSchemaPositions(
+    resolveSchemaRestrictions(
+      componentData.schema ?? {},
+      folderPathToUuid,
+      tagNameToId,
+    ),
   );
   const internal_tag_ids = (tags ?? []).map((name) => {
     const id = tagNameToId.get(name);

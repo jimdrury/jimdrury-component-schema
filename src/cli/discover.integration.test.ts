@@ -35,4 +35,26 @@ describe('discoverComponents (integration)', () => {
       is_root: true,
     });
   });
+
+  it('rejects files without a valid component default export', async () => {
+    const fixturesDir = path.resolve(
+      import.meta.dirname,
+      '__fixtures__/invalid',
+    );
+
+    await expect(discoverComponents(fixturesDir)).rejects.toThrow(
+      /must default-export an object with string "name" and object "schema"/,
+    );
+  });
+
+  it('rejects duplicate component names', async () => {
+    const fixturesDir = path.resolve(
+      import.meta.dirname,
+      '__fixtures__/duplicates',
+    );
+
+    await expect(discoverComponents(fixturesDir)).rejects.toThrow(
+      /Duplicate component name "hero"/,
+    );
+  });
 });

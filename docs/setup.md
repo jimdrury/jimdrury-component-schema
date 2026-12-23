@@ -110,3 +110,17 @@ Runs the same plan, then executes all changes against the Storyblok Management A
 5. **Delete** orphaned folders (deepest first).
 
 The local component definitions are the **only source of truth**. Any components or folders that exist in Storyblok but are not defined locally will be deleted.
+
+After printing a non-empty plan, `apply` asks for confirmation:
+
+```
+Apply these changes? [y/N]
+```
+
+Pass `--yes` to skip the prompt. This is required in CI and other non-interactive environments, where `apply` otherwise exits without making changes.
+
+If discovery finds no local components and the plan would delete remote resources, `apply` refuses to continue unless `--yes` is set.
+
+```bash
+npx storyblok-component-schema apply --yes
+```
