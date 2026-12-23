@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.7.1...storyblok-component-schema-v0.7.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* harden CLI plan and apply behavior ([#40](https://github.com/jimdrury/jimdrury-component-schema/issues/40)) ([3979d33](https://github.com/jimdrury/jimdrury-component-schema/commit/3979d334c20d394e2db2346af5c564b97dbabd6c))
+
 ## [0.7.1](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.7.0...storyblok-component-schema-v0.7.1) (2026-12-23)
 
 
