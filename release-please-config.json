@@ -1,6 +1,6 @@
 {
   "packages": {
-    ".": {
+    "packages/storyblok-component-schema": {
       "release-type": "node",
       "changelog-path": "CHANGELOG.md",
       "bump-minor-pre-major": true,

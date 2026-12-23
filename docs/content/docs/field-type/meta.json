@@ -1,0 +1,22 @@
+{
+  "title": "Field types",
+  "pages": [
+    "text",
+    "textarea",
+    "richtext",
+    "markdown",
+    "number",
+    "datetime",
+    "boolean",
+    "option",
+    "options",
+    "blocks",
+    "multilink",
+    "asset",
+    "multiasset",
+    "tab",
+    "table",
+    "references",
+    "plugin-code-block"
+  ]
+}

@@ -28,6 +28,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - name: Build
+        run: pnpm build
       - name: Run tests
         run: pnpm test
 
@@ -64,7 +66,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: pnpm build
+        run: pnpm --filter @jimdrury/storyblok-component-schema build
 
       - name: Publish @jimdrury/storyblok-component-schema
+        working-directory: packages/storyblok-component-schema
         run: npm publish --access public
