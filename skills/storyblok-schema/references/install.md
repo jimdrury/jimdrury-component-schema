@@ -17,7 +17,7 @@ scripts unless the user asks to change them.
 
 The package manager needs to know where to find `@jimdrury` scoped packages.
 
-### npm / Yarn 1
+### npm, pnpm, and Yarn 1
 
 Add a `.npmrc` to the project root:
 
@@ -39,6 +39,8 @@ npmScopes:
 
 ```bash
 npm install @jimdrury/storyblok-component-schema
+# or
+pnpm add @jimdrury/storyblok-component-schema
 # or
 yarn add @jimdrury/storyblok-component-schema
 ```
@@ -66,7 +68,7 @@ All fields are optional. The CLI falls back to environment variables and default
 
 ### Environment variable interpolation
 
-Values wrapped in `${...}` are resolved from environment variables at runtime, just like `.yarnrc.yml`. Variables from `.env` and `.env.local` are loaded automatically.
+Values wrapped in `${...}` are resolved from environment variables at runtime. Variables from `.env` and `.env.local` are loaded automatically.
 
 You can also use literal values:
 
@@ -104,7 +106,7 @@ In CI, use `actions/setup-node` to configure the registry:
   with:
     registry-url: https://npm.pkg.github.com
     scope: "@jimdrury"
-- run: yarn install
+- run: pnpm install
   env:
     NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```

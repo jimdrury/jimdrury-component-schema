@@ -6,7 +6,7 @@ A TypeScript DSL and CLI for managing Storyblok components as code.
 
 This package is published to the [GitHub Package Registry](https://github.com/jimdrury/jimdrury-component-schema/packages), not npm. You need to tell your package manager where to find `@jimdrury` scoped packages.
 
-### npm / Yarn 1
+### npm, pnpm, and Yarn 1
 
 Add a `.npmrc` to your project root:
 
@@ -18,6 +18,8 @@ Then install:
 
 ```bash
 npm install @jimdrury/storyblok-component-schema
+# or
+pnpm add @jimdrury/storyblok-component-schema
 # or
 yarn add @jimdrury/storyblok-component-schema
 ```

@@ -15,7 +15,7 @@ Define Storyblok components as TypeScript files in `schema/`. Each file default-
 
 This package is published to the GitHub Package Registry.
 
-### npm / Yarn 1
+### npm, pnpm, and Yarn 1
 
 Add a `.npmrc` to your project root:
 
@@ -27,6 +27,8 @@ Then install:
 
 ```bash
 npm install @jimdrury/storyblok-component-schema
+# or
+pnpm add @jimdrury/storyblok-component-schema
 ```
 
 ### Yarn 2+ (Berry)

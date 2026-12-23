@@ -4,7 +4,7 @@
 
 This package is published to the GitHub Package Registry. Point your package manager at it before installing.
 
-### npm / Yarn 1
+### npm, pnpm, and Yarn 1
 
 Add a `.npmrc` to your project root:
 
@@ -27,6 +27,8 @@ npmScopes:
 ```bash
 npm install @jimdrury/storyblok-component-schema
 # or
+pnpm add @jimdrury/storyblok-component-schema
+# or
 yarn add @jimdrury/storyblok-component-schema
 ```
 
@@ -39,7 +41,7 @@ In CI, use `actions/setup-node` to configure the registry:
   with:
     registry-url: https://npm.pkg.github.com
     scope: '@jimdrury'
-- run: yarn install
+- run: pnpm install
   env:
     NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -62,7 +64,7 @@ All fields are optional. The CLI falls back to environment variables and default
 
 ### Environment variable interpolation
 
-Values wrapped in `${...}` are resolved from environment variables at runtime, just like `.yarnrc.yml`. You can use literal values too:
+Values wrapped in `${...}` are resolved from environment variables at runtime. You can use literal values too:
 
 ```yaml
 storyblok:
