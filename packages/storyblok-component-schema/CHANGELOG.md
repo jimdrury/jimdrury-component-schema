@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.3](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.7.2...storyblok-component-schema-v0.7.3) (2026-12-23)
+
+
+### Miscellaneous
+
+* convert the repo into a turborepo with fumadocs docs ([#42](https://github.com/jimdrury/jimdrury-component-schema/issues/42)) ([64c8474](https://github.com/jimdrury/jimdrury-component-schema/commit/64c84743c4c81f3bde9346d8f5340dc35822d3d6))
+
 ## [0.7.2](https://github.com/jimdrury/jimdrury-component-schema/compare/storyblok-component-schema-v0.7.1...storyblok-component-schema-v0.7.2) (2026-12-23)
 
 
