@@ -9,7 +9,7 @@
 pnpm install
 ```
 
-3. Create a `.env.local` with your Storyblok credentials:
+3. Create `packages/storyblok-component-schema/.env.local` with your Storyblok credentials:
 
 ```
 STORYBLOK_API_TOKEN=your-management-api-token
@@ -21,6 +21,14 @@ STORYBLOK_SPACE_ID=your-space-id
 ```bash
 pnpm test
 ```
+
+5. Start the docs site:
+
+```bash
+pnpm --filter docs dev
+```
+
+Open [http://localhost:3000/docs/storyblok-component-schema](http://localhost:3000/docs/storyblok-component-schema).
 
 ## Development workflow
 
@@ -46,9 +54,15 @@ pnpm test
 pnpm test:watch
 ```
 
+### Building
+
+```bash
+pnpm build
+```
+
 ## CI/CD
 
-Two GitHub Actions workflows automate quality checks and publishing.
+Two GitHub Actions workflows automate quality checks and publishing. The docs site deploys to Vercel from the `docs` app.
 
 ### Pull requests (`ci.yml`)
 

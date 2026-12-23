@@ -1,0 +1,63 @@
+{
+  "name": "@jimdrury/storyblok-component-schema",
+  "version": "0.7.2",
+  "description": "Terraform-style TypeScript DSL for managing Storyblok components as code",
+  "keywords": [
+    "storyblok",
+    "components",
+    "source control",
+    "sync"
+  ],
+  "homepage": "https://github.com/jimdrury/jimdrury-component-schema#readme",
+  "bugs": {
+    "url": "https://github.com/jimdrury/jimdrury-component-schema/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jimdrury/jimdrury-component-schema.git",
+    "directory": "packages/storyblok-component-schema"
+  },
+  "license": "MIT",
+  "author": "Jim Drury",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "storyblok-component-schema": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "lint": "biome check .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.16",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,129 @@
+---
+title: "Setup"
+description: "Install the package, configure Storyblok credentials, and run plan or apply."
+---
+
+## Installation
+
+```bash
+npm install @jimdrury/storyblok-component-schema
+# or
+pnpm add @jimdrury/storyblok-component-schema
+# or
+yarn add @jimdrury/storyblok-component-schema
+```
+
+---
+
+## Configuration
+
+Create a `.component-schema.yaml` file in your project root:
+
+```yaml
+componentsDir: ./schema
+
+storyblok:
+  apiToken: "${STORYBLOK_API_TOKEN}"
+  spaceId: "${STORYBLOK_SPACE_ID}"
+```
+
+All fields are optional. The CLI uses config credentials only when both `apiToken` and `spaceId` are set. Otherwise it reads both values from the environment.
+
+### Environment variable interpolation
+
+Values wrapped in `${...}` are resolved from environment variables at runtime. You can use literal values too:
+
+```yaml
+storyblok:
+  apiToken: "${STORYBLOK_API_TOKEN}"
+  spaceId: "12345"
+```
+
+### Fields
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `componentsDir` | `string` | `./schema` if that directory exists, otherwise `./components` | Path to the directory containing component `.ts` files. |
+| `storyblok.apiToken` | `string` | -- | Storyblok Management API token. Used from the config file only when `spaceId` is also set; otherwise the CLI reads `STORYBLOK_API_TOKEN`. |
+| `storyblok.spaceId` | `string` | -- | Target Storyblok space ID. Used from the config file only when `apiToken` is also set; otherwise the CLI reads `STORYBLOK_SPACE_ID`. |
+
+### Resolution order
+
+Configuration is resolved with the following precedence (highest wins):
+
+1. **CLI flags** (`--dir`)
+2. **Config file** (`.component-schema.yaml`)
+3. **Environment variables** (via `.env` / `.env.local`) for credentials, when the config file does not set both `apiToken` and `spaceId`
+4. **Defaults** (`componentsDir: ./schema`, then `./components` if `./schema` does not exist)
+
+### Without a config file
+
+If you prefer not to use a config file, you can set environment variables directly. Create a `.env.local` file:
+
+```
+STORYBLOK_API_TOKEN=your-management-api-token
+STORYBLOK_SPACE_ID=your-space-id
+```
+
+Or pass the components path via the `--dir` flag:
+
+```bash
+npx storyblok-component-schema plan --dir ./src/blocks
+```
+
+---
+
+## Commands
+
+### `npx storyblok-component-schema plan`
+
+Compares local component definitions against the current state of your Storyblok space and outputs a plan of what would change. Nothing is modified -- this is a read-only preview.
+
+```
+Discovered 4 local component(s)
+Refreshing Storyblok state...
+
+Folder changes:
+
+  + create folder "content"  (known after apply)
+
+Component changes:
+
+  + create component "page"   (known after apply)
+  ~ update component "blog"   id: 12345
+  - delete component "legacy"  id: 67890
+
+Plan: 2 to create, 1 to update, 1 to delete.
+```
+
+| Symbol | Meaning |
+|--------|---------|
+| `+` | Resource will be **created** in Storyblok. ID is not yet known. |
+| `~` | Resource exists remotely and will be **updated** in-place. |
+| `-` | Resource exists in Storyblok but **not** locally -- it will be **deleted**. |
+
+### `npx storyblok-component-schema apply`
+
+Runs the same plan, then executes all changes against the Storyblok Management API. Changes are applied in dependency order:
+
+1. Create missing **folders** (shallowest first).
+2. Create missing **tags**.
+3. **Create** new components and **update** existing ones.
+4. **Delete** orphaned components.
+5. **Delete** orphaned folders (deepest first).
+
+The local component definitions are the **only source of truth**. Any components or folders that exist in Storyblok but are not defined locally will be deleted.
+
+After printing a non-empty plan, `apply` asks for confirmation:
+
+```
+Apply these changes? [y/N]
+```
+
+Pass `--yes` to skip the prompt. This is required in CI and other non-interactive environments, where `apply` otherwise exits without making changes.
+
+If discovery finds no local components and the plan would delete remote resources, `apply` refuses to continue unless `--yes` is set.
+
+```bash
+npx storyblok-component-schema apply --yes
+```

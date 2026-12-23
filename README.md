@@ -2,6 +2,11 @@
 
 A TypeScript DSL and CLI for managing Storyblok components as code.
 
+This repository is a Turborepo with:
+
+- [`packages/storyblok-component-schema`](./packages/storyblok-component-schema) — the published library and CLI
+- [`docs`](./docs) — the Fumadocs documentation site
+
 ## Installation
 
 ```bash
@@ -47,10 +52,22 @@ npx storyblok-component-schema apply    # apply to Storyblok
 
 ## Documentation
 
-Full documentation lives in the [`docs/`](./docs) directory:
+The docs site lives in [`docs/`](./docs) and is served at `/docs/storyblok-component-schema`.
 
-- [Overview & API reference](./docs/readme.md) -- component types, field types, and base parameters.
-- [Setup](./docs/setup.md) -- environment variables, commands, and detailed usage.
+```bash
+pnpm --filter docs dev
+```
+
+Open [http://localhost:3000/docs/storyblok-component-schema](http://localhost:3000/docs/storyblok-component-schema).
+
+## Development
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+pnpm lint
+```
 
 ## [Contributing](./CONTRIBUTING.md)
 

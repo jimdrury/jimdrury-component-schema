@@ -32,7 +32,7 @@ jobs:
         run: pnpm build
 
       - name: Run tests
-        run: pnpm test --reporter=default --reporter=junit --outputFile.junit=test-results.xml
+        run: pnpm --filter @jimdrury/storyblok-component-schema test --reporter=default --reporter=junit --outputFile.junit=../../test-results.xml
 
       - name: Report test results
         uses: dorny/test-reporter@v2

@@ -2,8 +2,13 @@
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
     "includes": [
-      "src/**/*.ts",
-      "src/**/*.js"
+      "packages/storyblok-component-schema/src/**/*.ts",
+      "packages/storyblok-component-schema/src/**/*.js",
+      "docs/**/*.ts",
+      "docs/**/*.tsx",
+      "!docs/.next",
+      "!docs/.source",
+      "!docs/next-env.d.ts"
     ]
   },
   "formatter": {
