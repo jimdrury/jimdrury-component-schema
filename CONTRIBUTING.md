@@ -3,10 +3,10 @@
 ## Getting started
 
 1. Fork and clone the repository.
-2. Install dependencies:
+2. Install [pnpm](https://pnpm.io/installation), then install dependencies:
 
 ```bash
-yarn install
+pnpm install
 ```
 
 3. Create a `.env.local` with your Storyblok credentials:
@@ -19,7 +19,7 @@ STORYBLOK_SPACE_ID=your-space-id
 4. Run tests:
 
 ```bash
-yarn test
+pnpm test
 ```
 
 ## Development workflow
@@ -30,20 +30,20 @@ This project uses [Biome](https://biomejs.dev) for linting and formatting:
 
 ```bash
 # Check for lint and format issues
-yarn lint
+pnpm lint
 
 # Auto-fix issues
-yarn lint:fix
+pnpm lint:fix
 ```
 
 ### Running tests
 
 ```bash
 # Single run
-yarn test
+pnpm test
 
 # Watch mode
-yarn test:watch
+pnpm test:watch
 ```
 
 ## CI/CD
@@ -59,13 +59,13 @@ Every pull request runs **lint**, **build**, and **test**. Test results are repo
 When a PR is merged to `main`:
 
 1. **Lint & Test** -- verifies the code is clean.
-2. **Publish** -- builds and publishes `@jimdrury/storyblok-component-schema` to the GitHub Package Registry. Already-published versions are skipped.
+2. **Publish** -- builds and publishes `@jimdrury/storyblok-component-schema` to npm. Already-published versions are skipped.
 
 ## Pull requests
 
 1. Create a feature branch from `main`.
 2. Make your changes in small, focused commits.
-3. Make sure `yarn lint` and `yarn test` pass before pushing.
+3. Make sure `pnpm lint` and `pnpm test` pass before pushing.
 4. Open a pull request against `main` with a clear description of the change.
 
 ## Reporting issues

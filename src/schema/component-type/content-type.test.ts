@@ -185,8 +185,8 @@ describe('contentType', () => {
         schema: [
           {
             invalid: true,
-          } as never,
-        ],
+          },
+        ] as never,
       }),
     ).toThrow();
   });

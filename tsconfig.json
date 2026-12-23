@@ -13,9 +13,13 @@
     "declarationMap": true,
     "sourceMap": true,
     "noEmit": true,
-    "baseUrl": ".",
+    "types": [
+      "node"
+    ],
     "paths": {
-      "@jimdrury/storyblok-component-schema": ["./src"]
+      "@jimdrury/storyblok-component-schema": [
+        "./src"
+      ]
     }
   },
   "include": ["src/**/*"],

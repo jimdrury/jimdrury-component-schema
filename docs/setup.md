@@ -2,46 +2,12 @@
 
 ## Installation
 
-This package is published to the GitHub Package Registry. Point your package manager at it before installing.
-
-### npm / Yarn 1
-
-Add a `.npmrc` to your project root:
-
-```
-@jimdrury:registry=https://npm.pkg.github.com
-```
-
-### Yarn 2+ (Berry)
-
-Add to your `.yarnrc.yml`:
-
-```yaml
-npmScopes:
-  jimdrury:
-    npmRegistryServer: https://npm.pkg.github.com
-```
-
-### Install
-
 ```bash
 npm install @jimdrury/storyblok-component-schema
 # or
+pnpm add @jimdrury/storyblok-component-schema
+# or
 yarn add @jimdrury/storyblok-component-schema
-```
-
-### GitHub Actions
-
-In CI, use `actions/setup-node` to configure the registry:
-
-```yaml
-- uses: actions/setup-node@v6
-  with:
-    registry-url: https://npm.pkg.github.com
-    scope: '@jimdrury'
-- run: yarn install
-  env:
-    NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ---
@@ -62,7 +28,7 @@ All fields are optional. The CLI falls back to environment variables and default
 
 ### Environment variable interpolation
 
-Values wrapped in `${...}` are resolved from environment variables at runtime, just like `.yarnrc.yml`. You can use literal values too:
+Values wrapped in `${...}` are resolved from environment variables at runtime. You can use literal values too:
 
 ```yaml
 storyblok:

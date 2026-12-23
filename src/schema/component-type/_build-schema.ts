@@ -1,15 +1,10 @@
 import type { BaseField } from '../field-type/base.interface';
 import type {
-  AnyFieldType,
+  AnyTabField,
   SchemaEntry,
 } from '../field-type/field-type.interface';
 
-function isTabEntry(entry: SchemaEntry): entry is {
-  _tab: true;
-  _tabName: string;
-  display_name: string;
-  _fields: AnyFieldType[];
-} {
+function isTabEntry(entry: SchemaEntry): entry is AnyTabField {
   return '_tab' in entry && entry._tab === true;
 }
 

@@ -5,18 +5,18 @@ This file provides guidance to AI coding agents working with code in this reposi
 ## Commands
 
 ```bash
-yarn install          # Install dependencies
-yarn build            # Build with tsup
-yarn test             # Run tests (unit only)
-yarn test:watch       # Run tests in watch mode
-yarn lint             # Check with Biome
-yarn lint:fix         # Auto-fix lint issues
-yarn format           # Format with Biome
+pnpm install          # Install dependencies
+pnpm build            # Build with tsup
+pnpm test             # Run tests (unit only)
+pnpm test:watch       # Run tests in watch mode
+pnpm lint             # Check with Biome
+pnpm lint:fix         # Auto-fix lint issues
+pnpm format           # Format with Biome
 ```
 
 To run a single test file:
 ```bash
-yarn vitest run src/path/to/file.test.ts
+pnpm exec vitest run src/path/to/file.test.ts
 ```
 
 ## Environment
@@ -31,7 +31,7 @@ Files matching `*.integration.test.ts` hit the real Storyblok API and require cr
 
 ## Architecture
 
-This is a Terraform-style CLI for managing Storyblok components as TypeScript source files. The workflow is: define components in `components/` → `yarn plan` diffs local vs remote → `yarn apply` executes the diff against the API.
+This is a Terraform-style CLI for managing Storyblok components as TypeScript source files. The workflow is: define components in `components/` → `storyblok-component-schema plan` diffs local vs remote → `storyblok-component-schema apply` executes the diff against the API.
 
 ### Data flow
 
@@ -59,7 +59,7 @@ The `_name` internal property carries the field key through the type system; `bu
 
 ### Package
 
-Published as `@jimdrury/storyblok-component-schema` on GitHub Package Registry. Component files import from this package (`import { nestable, text } from '@jimdrury/storyblok-component-schema'`). The package also provides a CLI binary (`storyblok-component-schema plan` / `storyblok-component-schema apply`).
+Published as `@jimdrury/storyblok-component-schema` on npm. Component files import from this package (`import { nestable, text } from '@jimdrury/storyblok-component-schema'`). The package also provides a CLI binary (`storyblok-component-schema plan` / `storyblok-component-schema apply`).
 
 ### Code style (Biome)
 

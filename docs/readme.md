@@ -3,8 +3,8 @@
 Define Storyblok components as TypeScript code. Preview and apply changes with a Terraform-style workflow.
 
 ```
-schema/blog.ts  -->  yarn plan   -->  review changes
-                -->  yarn apply  -->  Storyblok
+schema/blog.ts  -->  plan   -->  review changes
+                -->  apply  -->  Storyblok
 ```
 
 Instead of clicking through the Storyblok UI to configure components, you write them as plain `.ts` files inside the `schema/` directory. Each file exports a component definition built from two simple concepts:
