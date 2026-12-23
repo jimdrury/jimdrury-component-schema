@@ -4,7 +4,7 @@ import { docsRoute } from '@/lib/shared';
 
 const { rewrite: rewriteDocs } = rewritePath(
   `${docsRoute}{/*path}`,
-  `/llms.mdx{/*path}.md`,
+  `${docsRoute}/llms.mdx{/*path}.md`,
 );
 
 export default function proxy(request: NextRequest) {

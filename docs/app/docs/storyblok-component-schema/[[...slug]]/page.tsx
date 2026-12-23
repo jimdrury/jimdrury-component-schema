@@ -13,7 +13,9 @@ import { getMDXComponents } from '@/components/mdx';
 import { getPageImageUrl, getPageMarkdownUrl, gitConfig } from '@/lib/shared';
 import { source } from '@/lib/source';
 
-export default async function Page(props: PageProps<'/[[...slug]]'>) {
+export default async function Page(
+  props: PageProps<'/docs/storyblok-component-schema/[[...slug]]'>,
+) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) {
@@ -52,7 +54,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  props: PageProps<'/[[...slug]]'>,
+  props: PageProps<'/docs/storyblok-component-schema/[[...slug]]'>,
 ): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);

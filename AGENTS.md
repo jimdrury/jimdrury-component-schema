@@ -12,7 +12,7 @@ pnpm test:watch       # Run package tests in watch mode
 pnpm lint             # Check with Biome
 pnpm lint:fix         # Auto-fix lint issues
 pnpm format           # Format with Biome
-pnpm --filter docs dev  # Start the Fumadocs site
+pnpm --filter docs dev  # Start the Fumadocs site on port 3001
 ```
 
 To run a single test file:
@@ -70,7 +70,7 @@ Published as `@jimdrury/storyblok-component-schema` on npm. Component files impo
 
 ### Docs
 
-User-facing documentation lives in `docs/content/docs` and is rendered by the Fumadocs app in `docs/`. Next.js `basePath` is `/docs/storyblok-component-schema`.
+User-facing documentation lives in `docs/content/docs` and is rendered by the Fumadocs app in `docs/`. The app is served at `/docs/storyblok-component-schema` as a child microfrontend of `jimdrury-website`.
 
 ### Code style (Biome)
 

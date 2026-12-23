@@ -8,4 +8,6 @@ The app is served at `/docs/storyblok-component-schema`.
 pnpm --filter docs dev
 ```
 
-Open [http://localhost:3000/docs/storyblok-component-schema](http://localhost:3000/docs/storyblok-component-schema).
+Open [http://localhost:3001/docs/storyblok-component-schema](http://localhost:3001/docs/storyblok-component-schema).
+
+This app is a child microfrontend of `jimdrury-website`.

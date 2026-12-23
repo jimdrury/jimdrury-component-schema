@@ -58,7 +58,7 @@ The docs site lives in [`docs/`](./docs) and is served at `/docs/storyblok-compo
 pnpm --filter docs dev
 ```
 
-Open [http://localhost:3000/docs/storyblok-component-schema](http://localhost:3000/docs/storyblok-component-schema).
+Open [http://localhost:3001/docs/storyblok-component-schema](http://localhost:3001/docs/storyblok-component-schema).
 
 ## Development
 
