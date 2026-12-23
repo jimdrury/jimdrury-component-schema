@@ -422,9 +422,19 @@ describe('applyPlan', () => {
     expect(result.succeeded).toHaveLength(2);
   });
 
-  it('reports failed actions without stopping execution', async () => {
+  it('continues independent creates after a failure and skips deletes', async () => {
     const api = createMockApi({
-      createComponent: vi.fn().mockRejectedValue(new Error('API error')),
+      createComponent: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('API error'))
+        .mockResolvedValueOnce({
+          data: {
+            component: {
+              id: 42,
+              name: 'hero',
+            },
+          },
+        }),
       deleteComponent: vi.fn().mockResolvedValue({}),
     });
 
@@ -434,6 +444,11 @@ describe('applyPlan', () => {
           action: 'create',
           resourceType: 'component',
           name: 'broken',
+        },
+        {
+          action: 'create',
+          resourceType: 'component',
+          name: 'hero',
         },
         {
           action: 'delete',
@@ -447,15 +462,58 @@ describe('applyPlan', () => {
           name: 'broken',
           schema: {},
         },
+        {
+          name: 'hero',
+          schema: {},
+        },
       ],
     });
 
     const result = await applyPlan(api, plan);
 
-    expect(result.failed).toHaveLength(1);
-    expect(result.failed[0].action.name).toBe('broken');
+    expect(result.failed.map((item) => item.action.name)).toEqual([
+      'broken',
+      'orphan',
+    ]);
+    expect(result.failed[1].error).toEqual(
+      new Error('Skipped because earlier apply actions failed'),
+    );
     expect(result.succeeded).toHaveLength(1);
-    expect(result.succeeded[0].action.name).toBe('orphan');
+    expect(result.succeeded[0].action.name).toBe('hero');
+    expect(api.deleteComponent).not.toHaveBeenCalled();
+  });
+
+  it('does not create a nested folder when the parent create failed', async () => {
+    const api = createMockApi({
+      createComponentFolder: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('API error')),
+    });
+
+    const plan = makePlan({
+      actions: [
+        {
+          action: 'create',
+          resourceType: 'folder',
+          name: 'layout',
+        },
+        {
+          action: 'create',
+          resourceType: 'folder',
+          name: 'layout/grid',
+        },
+      ],
+    });
+
+    const result = await applyPlan(api, plan);
+
+    expect(api.createComponentFolder).toHaveBeenCalledTimes(1);
+    expect(result.failed).toHaveLength(2);
+    expect(result.failed[1].error).toEqual(
+      new Error(
+        'Cannot create folder "layout/grid" because parent folder "layout" is missing',
+      ),
+    );
   });
 
   it('resolves _allowed_tags in schema during apply', async () => {

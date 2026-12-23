@@ -1,6 +1,6 @@
 import type { ComponentDefinition } from '../schema/component-definition';
 import type { StoryblokApi } from './api/storyblok';
-import { buildComponentPayload } from './payload';
+import { buildComponentPayload, rewritePendingFolderRefs } from './payload';
 
 type RemoteComponent = {
   name: string;
@@ -90,17 +90,33 @@ function buildFolderPathMaps(folders: RemoteFolder[]) {
   };
 }
 
+function addFolderPath(paths: Set<string>, folderPath: string): void {
+  const segments = folderPath.split('/');
+  for (let i = 1; i <= segments.length; i++) {
+    paths.add(segments.slice(0, i).join('/'));
+  }
+}
+
 function getRequiredFolderPaths(
   components: ComponentDefinition[],
 ): Set<string> {
   const paths = new Set<string>();
   for (const component of components) {
-    if (!component.folder) {
-      continue;
+    if (component.folder) {
+      addFolderPath(paths, component.folder);
     }
-    const segments = component.folder.split('/');
-    for (let i = 1; i <= segments.length; i++) {
-      paths.add(segments.slice(0, i).join('/'));
+    for (const field of Object.values(component.schema ?? {})) {
+      const f = field as Record<string, unknown>;
+      for (const key of [
+        '_allowed_folders',
+        '_disallowed_folders',
+      ] as const) {
+        if (f[key]) {
+          for (const folderPath of f[key] as string[]) {
+            addFolderPath(paths, folderPath);
+          }
+        }
+      }
     }
   }
   return paths;
@@ -134,8 +150,18 @@ function getRequiredTagNames(components: ComponentDefinition[]): Set<string> {
 // --- Diff logic ---
 
 const SCHEMA_IGNORED_KEYS = new Set([
-  'pos',
+  'id',
 ]);
+
+function isStoryblokDefault(value: unknown): boolean {
+  return (
+    value === false ||
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
 
 const SCHEMA_MANAGED_KEYS = new Set([
   'conditional_settings',
@@ -262,19 +288,42 @@ function diffSchemaFields(
 
     const localField = localSchema[name] as Record<string, unknown>;
     const remoteField = remoteSchema[name] as Record<string, unknown>;
+    const props = new Set([
+      ...Object.keys(localField),
+      ...Object.keys(remoteField),
+    ]);
 
-    for (const [prop, localValue] of Object.entries(localField)) {
+    for (const prop of props) {
       if (SCHEMA_IGNORED_KEYS.has(prop)) {
         continue;
       }
       if (SCHEMA_MANAGED_KEYS.has(prop)) {
         continue;
       }
+
+      const localHas = Object.hasOwn(localField, prop);
       const remoteValue = normalizeField(prop, remoteField[prop]);
+
+      if (!localHas) {
+        if (
+          remoteField[prop] !== undefined &&
+          !isStoryblokDefault(remoteValue)
+        ) {
+          changes.push({
+            path: `schema.${name}.${prop}`,
+            type: 'removed',
+            local: undefined,
+            remote: remoteValue,
+          });
+        }
+        continue;
+      }
+
+      const localValue = localField[prop];
       if (!deepEqual(localValue, remoteValue)) {
         changes.push({
           path: `schema.${name}.${prop}`,
-          type: 'changed',
+          type: remoteValue == null ? 'added' : 'changed',
           local: localValue,
           remote: remoteValue,
         });
@@ -430,8 +479,13 @@ export async function computePlan(
   for (const local of localComponents) {
     const remote = remoteByName.get(local.name);
     if (remote) {
-      const desired = buildComponentPayload(local, pathToUuid, tagNameToId);
-      const changes = diffComponent(desired as Record<string, unknown>, remote);
+      const desired = rewritePendingFolderRefs(
+        buildComponentPayload(local, pathToUuid, tagNameToId) as Record<
+          string,
+          unknown
+        >,
+      );
+      const changes = diffComponent(desired, remote);
 
       if (changes.length > 0) {
         actions.push({

@@ -30,6 +30,15 @@ function ensureTsResolveHook(): void {
   );
 }
 
+function isComponentSourceFile(name: string): boolean {
+  return (
+    name.endsWith('.ts') &&
+    !name.endsWith('.d.ts') &&
+    !name.endsWith('.test.ts') &&
+    !name.endsWith('.spec.ts')
+  );
+}
+
 function collectTsFiles(dir: string): string[] {
   const results: string[] = [];
   for (const entry of fs.readdirSync(dir, {
@@ -38,14 +47,14 @@ function collectTsFiles(dir: string): string[] {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...collectTsFiles(fullPath));
-    } else if (entry.name.endsWith('.ts')) {
+    } else if (isComponentSourceFile(entry.name)) {
       results.push(fullPath);
     }
   }
   return results;
 }
 
-function extractDefault(mod: Record<string, unknown>): ComponentDefinition {
+function extractDefault(mod: Record<string, unknown>): unknown {
   let value = mod.default;
   if (
     value &&
@@ -55,7 +64,36 @@ function extractDefault(mod: Record<string, unknown>): ComponentDefinition {
   ) {
     value = (value as Record<string, unknown>).default;
   }
-  return value as ComponentDefinition;
+  return value;
+}
+
+function assertComponentDefinition(
+  value: unknown,
+  file: string,
+): asserts value is ComponentDefinition {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    typeof (
+      value as {
+        name?: unknown;
+      }
+    ).name !== 'string' ||
+    typeof (
+      value as {
+        schema?: unknown;
+      }
+    ).schema !== 'object' ||
+    (
+      value as {
+        schema?: unknown;
+      }
+    ).schema === null
+  ) {
+    throw new Error(
+      `Component file "${file}" must default-export an object with string "name" and object "schema"`,
+    );
+  }
 }
 
 function findNearestTsconfig(startDir: string): string | undefined {
@@ -81,6 +119,7 @@ export async function discoverComponents(
 
   const files = collectTsFiles(componentsDir);
   const components: ComponentDefinition[] = [];
+  const seenNames = new Map<string, string>();
   const tsconfigPath = findNearestTsconfig(componentsDir);
   const parentURL = pathToFileURL(
     path.join(componentsDir, '_resolver.ts'),
@@ -91,7 +130,17 @@ export async function discoverComponents(
       parentURL,
       tsconfig: tsconfigPath ?? false,
     });
-    components.push(extractDefault(mod as Record<string, unknown>));
+    const value = extractDefault(mod as Record<string, unknown>);
+    assertComponentDefinition(value, file);
+
+    const previousFile = seenNames.get(value.name);
+    if (previousFile) {
+      throw new Error(
+        `Duplicate component name "${value.name}" in "${previousFile}" and "${file}"`,
+      );
+    }
+    seenNames.set(value.name, file);
+    components.push(value);
   }
 
   return components;

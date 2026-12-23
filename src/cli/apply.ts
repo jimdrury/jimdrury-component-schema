@@ -37,6 +37,12 @@ export async function applyPlan(
       const parentPath = segments.slice(0, -1).join('/');
       const parentId = parentPath ? folderPathToId.get(parentPath) : undefined;
 
+      if (parentPath && parentId === undefined) {
+        throw new Error(
+          `Cannot create folder "${action.name}" because parent folder "${parentPath}" is missing`,
+        );
+      }
+
       const res = await api.createComponentFolder({
         name: folderName,
         ...(parentId !== undefined && {
@@ -126,6 +132,19 @@ export async function applyPlan(
         error,
       });
     }
+  }
+
+  if (result.failed.length > 0) {
+    const skippedError = new Error(
+      'Skipped because earlier apply actions failed',
+    );
+    for (const action of plan.actions.filter((a) => a.action === 'delete')) {
+      result.failed.push({
+        action,
+        error: skippedError,
+      });
+    }
+    return result;
   }
 
   // 4. Delete orphaned components

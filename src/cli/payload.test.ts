@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildComponentPayload } from './payload';
+import { buildComponentPayload, rewritePendingFolderRefs } from './payload';
 
 describe('buildComponentPayload', () => {
   it('sends omitted optional settings as empty values', () => {
@@ -95,5 +95,62 @@ describe('buildComponentPayload', () => {
         new Map(),
       ),
     ).toThrow('Unknown tag "missing" on component "hero"');
+  });
+
+  it('assigns pos from schema key order', () => {
+    const payload = buildComponentPayload(
+      {
+        name: 'hero',
+        schema: {
+          title: {
+            type: 'text',
+          },
+          body: {
+            type: 'richtext',
+          },
+        },
+      },
+      new Map(),
+      new Map(),
+    );
+
+    expect(payload.schema).toEqual({
+      title: {
+        type: 'text',
+        pos: 0,
+      },
+      body: {
+        type: 'richtext',
+        pos: 1,
+      },
+    });
+  });
+
+  it('rewrites pending folder uuids to folder paths for plan diffs', () => {
+    const rewritten = rewritePendingFolderRefs({
+      component_group_uuid: 'pending:content',
+      schema: {
+        widgets: {
+          type: 'bloks',
+          component_group_whitelist: [
+            'pending:ui',
+          ],
+          component_group_denylist: [],
+        },
+      },
+    });
+
+    expect(rewritten).toEqual({
+      component_group_uuid: 'content',
+      schema: {
+        widgets: {
+          type: 'bloks',
+          component_group_whitelist: [
+            'ui',
+          ],
+          component_group_denylist: [],
+        },
+      },
+    });
   });
 });
