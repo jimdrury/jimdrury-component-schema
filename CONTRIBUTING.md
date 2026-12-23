@@ -59,7 +59,7 @@ Every pull request runs **lint**, **build**, and **test**. Test results are repo
 When a PR is merged to `main`:
 
 1. **Lint & Test** -- verifies the code is clean.
-2. **Publish** -- builds and publishes `@jimdrury/storyblok-component-schema` to the GitHub Package Registry. Already-published versions are skipped.
+2. **Publish** -- builds and publishes `@jimdrury/storyblok-component-schema` to npm. Already-published versions are skipped.
 
 ## Pull requests
 

@@ -59,7 +59,7 @@ The `_name` internal property carries the field key through the type system; `bu
 
 ### Package
 
-Published as `@jimdrury/storyblok-component-schema` on GitHub Package Registry. Component files import from this package (`import { nestable, text } from '@jimdrury/storyblok-component-schema'`). The package also provides a CLI binary (`storyblok-component-schema plan` / `storyblok-component-schema apply`).
+Published as `@jimdrury/storyblok-component-schema` on npm. Component files import from this package (`import { nestable, text } from '@jimdrury/storyblok-component-schema'`). The package also provides a CLI binary (`storyblok-component-schema plan` / `storyblok-component-schema apply`).
 
 ### Code style (Biome)
 
